@@ -18,14 +18,25 @@ export function keyToDate(key: string): Date {
   return new Date(y, m - 1, d, 12);
 }
 
-/** Las claves de la semana actual, de lunes a domingo. */
-export function currentWeekKeys(): string[] {
-  const now = new Date();
-  const offsetToMonday = (now.getDay() + 6) % 7;
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offsetToMonday, 12);
+/** Suma (o resta) días a una clave 'YYYY-MM-DD' sin pasar por Date.now(). */
+export function addDays(key: string, delta: number): string {
+  const date = keyToDate(key);
+  date.setDate(date.getDate() + delta);
+  return toDateKey(date);
+}
+
+/** Las claves de la semana (lunes a domingo) que contiene la fecha dada. */
+export function weekKeysContaining(date: Date): string[] {
+  const offsetToMonday = (date.getDay() + 6) % 7;
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - offsetToMonday, 12);
   return Array.from({ length: 7 }, (_, i) => {
     const day = new Date(monday);
     day.setDate(monday.getDate() + i);
     return toDateKey(day);
   });
+}
+
+/** Las claves de la semana actual, de lunes a domingo. */
+export function currentWeekKeys(): string[] {
+  return weekKeysContaining(new Date());
 }
