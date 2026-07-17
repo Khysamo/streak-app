@@ -1,19 +1,5 @@
-// Datos estáticos de la Fase 1: catálogo de hábitos estándar y datos de
-// ejemplo para diseñar las pantallas. En la Fase 2 esto se vuelve estado real.
-
-export type Habit = {
-  id: string;
-  name: string;
-  emoji: string;
-  /** Fondo suave del icono (clase completa para que Tailwind la detecte) */
-  tint: string;
-  streak: number;
-  record: number;
-  doneToday: boolean;
-  frequency: string;
-  /** Cumplimiento de la semana actual, de lunes a domingo */
-  week: boolean[];
-};
+// Catálogo de hábitos estándar y opciones curadas para hábitos personalizados.
+// Los hábitos reales del usuario viven en el store (src/store/habits.ts).
 
 export const STANDARD_HABITS = [
   { name: 'Ejercicio', emoji: '💪', tint: 'bg-red-100 dark:bg-red-950' },
@@ -28,58 +14,30 @@ export const STANDARD_HABITS = [
   { name: 'Estirar', emoji: '🤸', tint: 'bg-lime-100 dark:bg-lime-950' },
 ] as const;
 
-export const MOCK_HABITS: Habit[] = [
-  {
-    id: 'ejercicio',
-    name: 'Ejercicio',
-    emoji: '💪',
-    tint: 'bg-red-100 dark:bg-red-950',
-    streak: 12,
-    record: 21,
-    doneToday: true,
-    frequency: 'Todos los días',
-    week: [true, true, true, false, false, false, false],
-  },
-  {
-    id: 'leer',
-    name: 'Leer 20 minutos',
-    emoji: '📖',
-    tint: 'bg-amber-100 dark:bg-amber-950',
-    streak: 8,
-    record: 30,
-    doneToday: true,
-    frequency: 'Todos los días',
-    week: [true, true, true, false, false, false, false],
-  },
-  {
-    id: 'meditar',
-    name: 'Meditar',
-    emoji: '🧘',
-    tint: 'bg-violet-100 dark:bg-violet-950',
-    streak: 3,
-    record: 14,
-    doneToday: false,
-    frequency: '5 veces por semana',
-    week: [true, false, true, false, false, false, false],
-  },
-  {
-    id: 'agua',
-    name: 'Tomar 2L de agua',
-    emoji: '💧',
-    tint: 'bg-sky-100 dark:bg-sky-950',
-    streak: 26,
-    record: 26,
-    doneToday: false,
-    frequency: 'Todos los días',
-    week: [true, true, true, false, false, false, false],
-  },
-];
+// Paleta limitada a propósito: 8 opciones, no un color picker infinito.
+// `dot` es el color sólido que se muestra en el selector.
+export const TINTS = [
+  { tint: 'bg-red-100 dark:bg-red-950', dot: 'bg-red-400' },
+  { tint: 'bg-orange-100 dark:bg-orange-950', dot: 'bg-orange-400' },
+  { tint: 'bg-amber-100 dark:bg-amber-950', dot: 'bg-amber-400' },
+  { tint: 'bg-emerald-100 dark:bg-emerald-950', dot: 'bg-emerald-400' },
+  { tint: 'bg-sky-100 dark:bg-sky-950', dot: 'bg-sky-400' },
+  { tint: 'bg-indigo-100 dark:bg-indigo-950', dot: 'bg-indigo-400' },
+  { tint: 'bg-violet-100 dark:bg-violet-950', dot: 'bg-violet-400' },
+  { tint: 'bg-pink-100 dark:bg-pink-950', dot: 'bg-pink-400' },
+] as const;
+
+export const EMOJIS = [
+  '💪', '🏃', '🧘', '📖', '✍️', '📚', '💧', '🌙',
+  '🥗', '🚫', '🎸', '🎨', '🧠', '💻', '🌱', '🙏',
+  '🦷', '🛏️', '📵', '💸', '🐶', '☀️', '🤸', '🚶',
+] as const;
 
 export const MOCK_PROFILE = {
   name: 'Samuel',
   handle: '@khysamo',
   avatar: '🐵',
-  globalStreak: 12,
+  // Los protectores llegan en la Fase 3; los amigos reales, en la Fase 5.
   freezes: 2,
   friends: [
     { name: 'Marisol', avatar: '🌻', streak: 23 },
