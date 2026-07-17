@@ -76,7 +76,9 @@ export default function TodayScreen() {
                 {bestStreak}
               </Text>
               <StyledText variant="small">
-                {bestStreak > 0 ? 'días — tu mejor racha' : 'marca un hábito y enciende la llama'}
+                {bestStreak > 0
+                  ? `${bestStreak === 1 ? 'día' : 'días'} — tu mejor racha`
+                  : 'marca un hábito y enciende la llama'}
               </StyledText>
               <StyledText variant="small" className="mt-2">
                 Hoy: {doneCount} de {rows.length} hábitos

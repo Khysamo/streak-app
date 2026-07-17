@@ -11,12 +11,16 @@ import { currentWeekKeys, todayKey } from '@/lib/dates';
 import { currentStreak, recordStreak } from '@/lib/streaks';
 import { useHabitsStore } from '@/store/habits';
 
+// Referencia estable: si el selector devolviera `[]` nuevo en cada render,
+// React entraría en bucle infinito (getSnapshot cambiaría siempre).
+const NO_CHECK_INS: string[] = [];
+
 export default function HabitDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const habit = useHabitsStore((state) => state.habits.find((h) => h.id === id));
-  const dates = useHabitsStore((state) => state.checkIns[id ?? ''] ?? []);
+  const dates = useHabitsStore((state) => state.checkIns[id ?? ''] ?? NO_CHECK_INS);
   const toggleToday = useHabitsStore((state) => state.toggleToday);
   const archiveHabit = useHabitsStore((state) => state.archiveHabit);
 
@@ -44,7 +48,12 @@ export default function HabitDetailScreen() {
       confirmLabel: 'Archivar',
       onConfirm: () => {
         archiveHabit(habit.id);
-        router.back();
+        // Si se llegó por deep link no hay historial al que volver
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace('/');
+        }
       },
     });
 

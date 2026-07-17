@@ -26,6 +26,15 @@ export default function NewHabitScreen() {
   const activeNames = new Set(habits.filter((h) => !h.archived).map((h) => h.name));
   const catalog = STANDARD_HABITS.filter((h) => !activeNames.has(h.name));
 
+  // Si se llegó por deep link no hay historial al que volver
+  const close = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   const save = () => {
     const trimmed = name.trim();
     if (!trimmed) return;
@@ -34,7 +43,7 @@ export default function NewHabitScreen() {
     } else {
       addHabit({ name: trimmed, emoji, tint });
     }
-    router.back();
+    close();
   };
 
   return (
@@ -52,7 +61,7 @@ export default function NewHabitScreen() {
                   key={item.name}
                   onPress={() => {
                     addHabit(item);
-                    router.back();
+                    close();
                   }}
                   className="flex-row items-center gap-4 rounded-3xl px-2 py-3 active:bg-stone-100 dark:active:bg-stone-900"
                 >

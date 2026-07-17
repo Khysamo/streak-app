@@ -12,26 +12,31 @@ type Props = {
   onToggle: () => void;
 };
 
-// La fila de hábito: tocar la fila navega al detalle; tocar el círculo
-// marca el día. Son dos Pressables separados a propósito.
+// Dos Pressables HERMANOS, nunca anidados: en RN web los Pressables
+// anidados se cancelan entre sí y ninguno dispara. La zona izquierda
+// navega al detalle; el círculo marca el día.
 export function HabitRow({ habit, doneToday, streak, onToggle }: Props) {
   const router = useRouter();
 
   return (
-    <Pressable
-      onPress={() => router.push(`/habit/${habit.id}`)}
-      className="flex-row items-center gap-4 rounded-3xl px-2 py-3 active:bg-stone-100 dark:active:bg-stone-900"
-    >
-      <View className={`h-12 w-12 items-center justify-center rounded-full ${habit.tint}`}>
-        <Text className="text-2xl">{habit.emoji}</Text>
-      </View>
+    <View className="flex-row items-center gap-4 rounded-3xl px-2 py-3">
+      <Pressable
+        onPress={() => router.push(`/habit/${habit.id}`)}
+        className="flex-1 flex-row items-center gap-4 active:opacity-70"
+      >
+        <View className={`h-12 w-12 items-center justify-center rounded-full ${habit.tint}`}>
+          <Text className="text-2xl">{habit.emoji}</Text>
+        </View>
 
-      <View className="flex-1">
-        <StyledText variant="strong">{habit.name}</StyledText>
-        <StyledText variant="small">
-          {streak > 0 ? `🔥 ${streak} ${streak === 1 ? 'día' : 'días'}` : 'Sin racha — hoy se enciende'}
-        </StyledText>
-      </View>
+        <View className="flex-1">
+          <StyledText variant="strong">{habit.name}</StyledText>
+          <StyledText variant="small">
+            {streak > 0
+              ? `🔥 ${streak} ${streak === 1 ? 'día' : 'días'}`
+              : 'Sin racha — hoy se enciende'}
+          </StyledText>
+        </View>
+      </Pressable>
 
       <Pressable
         onPress={onToggle}
@@ -44,6 +49,6 @@ export function HabitRow({ habit, doneToday, streak, onToggle }: Props) {
       >
         {doneToday && <Ionicons name="checkmark" size={22} color="white" />}
       </Pressable>
-    </Pressable>
+    </View>
   );
 }
