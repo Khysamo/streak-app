@@ -1,0 +1,14 @@
+# Dependencias
+node_modules/
+
+# Expo
+.expo/
+dist/
+*.tsbuildinfo
+
+# Sistema
+.DS_Store
+
+# Variables de entorno (nunca al repo)
+.env
+.env.*
