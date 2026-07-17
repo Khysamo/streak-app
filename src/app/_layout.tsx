@@ -48,6 +48,15 @@ export default function RootLayout() {
             headerShadowVisible: false,
           }}
         />
+        <Stack.Screen
+          name="new-habit"
+          options={{
+            presentation: 'modal',
+            headerTitle: 'Nuevo hábito',
+            headerTintColor: Colors.flame,
+            headerShadowVisible: false,
+          }}
+        />
       </Stack>
     </ThemeProvider>
   );

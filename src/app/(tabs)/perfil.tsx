@@ -1,10 +1,13 @@
+import { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { StyledText } from '@/components/ui/text';
-import { MOCK_HABITS, MOCK_PROFILE } from '@/constants/habits';
+import { MOCK_PROFILE } from '@/constants/habits';
+import { currentStreak } from '@/lib/streaks';
+import { useHabitsStore } from '@/store/habits';
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -16,6 +19,20 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default function ProfileScreen() {
+  const habits = useHabitsStore((state) => state.habits);
+  const checkIns = useHabitsStore((state) => state.checkIns);
+
+  const { activeCount, bestStreak } = useMemo(() => {
+    const active = habits.filter((habit) => !habit.archived);
+    return {
+      activeCount: active.length,
+      bestStreak: active.reduce(
+        (best, habit) => Math.max(best, currentStreak(checkIns[habit.id] ?? [])),
+        0
+      ),
+    };
+  }, [habits, checkIns]);
+
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-8">
@@ -28,8 +45,8 @@ export default function ProfileScreen() {
         </View>
 
         <Card className="flex-row">
-          <Stat value={`${MOCK_HABITS.length}`} label="hábitos" />
-          <Stat value={`🔥 ${MOCK_PROFILE.globalStreak}`} label="racha" />
+          <Stat value={`${activeCount}`} label="hábitos" />
+          <Stat value={`🔥 ${bestStreak}`} label="mejor racha" />
           <Stat value={`🧊 ${MOCK_PROFILE.freezes}`} label="protectores" />
         </Card>
 
@@ -39,10 +56,7 @@ export default function ProfileScreen() {
 
         <View className="gap-1">
           {MOCK_PROFILE.friends.map((friend) => (
-            <View
-              key={friend.name}
-              className="flex-row items-center gap-4 rounded-3xl px-2 py-3"
-            >
+            <View key={friend.name} className="flex-row items-center gap-4 rounded-3xl px-2 py-3">
               <View className="h-12 w-12 items-center justify-center rounded-full bg-stone-100 dark:bg-stone-900">
                 <Text className="text-2xl">{friend.avatar}</Text>
               </View>
