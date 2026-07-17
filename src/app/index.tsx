@@ -1,5 +1,5 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -37,6 +37,10 @@ export default function HomeScreen() {
           <ThemedText type="title" style={styles.title}>
             Welcome to&nbsp;Expo
           </ThemedText>
+          {/* Estilado con NativeWind (Tailwind), a diferencia del resto que usa StyleSheet */}
+          <View className="rounded-full bg-orange-500 px-4 py-2">
+            <Text className="font-bold text-white">NativeWind funciona 🔥</Text>
+          </View>
         </ThemedView>
 
         <ThemedText type="code" style={styles.code}>
