@@ -1,14 +1,16 @@
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
+import { CelebrationModal } from '@/components/celebration-modal';
 import { HabitRow } from '@/components/habit-row';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { StyledText } from '@/components/ui/text';
-import { todayKey } from '@/lib/dates';
-import { currentStreak } from '@/lib/streaks';
+import { MILESTONES } from '@/constants/milestones';
+import { addDays, todayKey } from '@/lib/dates';
+import { currentStreak, globalStreak } from '@/lib/streaks';
 import { useHabitsStore } from '@/store/habits';
 
 function todayLabel() {
@@ -20,30 +22,64 @@ function todayLabel() {
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
+type Celebration = { habitName: string; days: number };
+
 export default function TodayScreen() {
   const router = useRouter();
   const habits = useHabitsStore((state) => state.habits);
   const checkIns = useHabitsStore((state) => state.checkIns);
   const toggleToday = useHabitsStore((state) => state.toggleToday);
+  const freezesAvailable = useHabitsStore((state) => state.freezesAvailable);
+  const freezeUsedDates = useHabitsStore((state) => state.freezeUsedDates);
+  const reconcileFreezes = useHabitsStore((state) => state.reconcileFreezes);
+
+  const [celebration, setCelebration] = useState<Celebration | null>(null);
+
+  // Otorga protectores por hitos y consume uno si ayer se falló — se
+  // evalúa cada vez que se abre la app, no hay tarea en segundo plano.
+  useEffect(() => {
+    reconcileFreezes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const today = todayKey();
+  const activeHabits = useMemo(() => habits.filter((habit) => !habit.archived), [habits]);
   const rows = useMemo(
     () =>
-      habits
-        .filter((habit) => !habit.archived)
-        .map((habit) => {
-          const dates = checkIns[habit.id] ?? [];
-          return {
-            habit,
-            doneToday: dates.includes(today),
-            streak: currentStreak(dates, today),
-          };
-        }),
-    [habits, checkIns, today]
+      activeHabits.map((habit) => {
+        const dates = checkIns[habit.id] ?? [];
+        return {
+          habit,
+          doneToday: dates.includes(today),
+          streak: currentStreak(habit.frequency, dates, today),
+        };
+      }),
+    [activeHabits, checkIns, today]
   );
 
   const doneCount = rows.filter((row) => row.doneToday).length;
-  const bestStreak = rows.reduce((best, row) => Math.max(best, row.streak), 0);
+  const llama = useMemo(
+    () =>
+      globalStreak(
+        activeHabits.map((h) => h.id),
+        checkIns,
+        freezeUsedDates,
+        today
+      ),
+    [activeHabits, checkIns, freezeUsedDates, today]
+  );
+  const protectedYesterday = freezeUsedDates.includes(addDays(today, -1));
+
+  const handleToggle = (habitId: string, frequency: (typeof activeHabits)[number]['frequency']) => {
+    const before = currentStreak(frequency, checkIns[habitId] ?? [], today);
+    toggleToday(habitId);
+    const after = useHabitsStore.getState().checkIns[habitId] ?? [];
+    const newStreak = currentStreak(frequency, after, today);
+    if (newStreak > before && (MILESTONES as readonly number[]).includes(newStreak)) {
+      const habit = activeHabits.find((h) => h.id === habitId);
+      if (habit) setCelebration({ habitName: habit.name, days: newStreak });
+    }
+  };
 
   return (
     <Screen>
@@ -69,20 +105,27 @@ export default function TodayScreen() {
           </Card>
         ) : (
           <>
-            {/* La llama: la métrica más importante de la app */}
+            {/* La llama global: días consecutivos con TODOS los hábitos cumplidos */}
             <Card className="items-center gap-1 py-8">
               <Text className="text-5xl">🔥</Text>
               <Text className="font-nunito-extrabold text-6xl text-stone-900 dark:text-stone-50">
-                {bestStreak}
+                {llama}
               </Text>
               <StyledText variant="small">
-                {bestStreak > 0
-                  ? `${bestStreak === 1 ? 'día' : 'días'} — tu mejor racha`
-                  : 'marca un hábito y enciende la llama'}
+                {llama === 1 ? 'día de racha global' : 'días de racha global'}
               </StyledText>
               <StyledText variant="small" className="mt-2">
                 Hoy: {doneCount} de {rows.length} hábitos
               </StyledText>
+              {(freezesAvailable > 0 || protectedYesterday) && (
+                <StyledText variant="small" className="pt-1">
+                  {protectedYesterday
+                    ? `🧊 Ayer te salvó un protector — quedan ${freezesAvailable}`
+                    : freezesAvailable === 1
+                      ? '🧊 1 protector disponible'
+                      : `🧊 ${freezesAvailable} protectores disponibles`}
+                </StyledText>
+              )}
             </Card>
 
             <View className="pb-2 pt-8">
@@ -96,7 +139,7 @@ export default function TodayScreen() {
                   habit={habit}
                   doneToday={doneToday}
                   streak={streak}
-                  onToggle={() => toggleToday(habit.id)}
+                  onToggle={() => handleToggle(habit.id, habit.frequency)}
                 />
               ))}
             </View>
@@ -110,6 +153,13 @@ export default function TodayScreen() {
           </>
         )}
       </ScrollView>
+
+      <CelebrationModal
+        visible={celebration !== null}
+        days={celebration?.days ?? null}
+        habitName={celebration?.habitName ?? ''}
+        onClose={() => setCelebration(null)}
+      />
     </Screen>
   );
 }
