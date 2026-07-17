@@ -1,14 +1,42 @@
-# Dependencias
+# dependencies
 node_modules/
 
 # Expo
 .expo/
 dist/
-*.tsbuildinfo
+web-build/
+expo-env.d.ts
 
-# Sistema
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
 .DS_Store
+*.pem
 
-# Variables de entorno (nunca al repo)
+# variables de entorno (nunca al repo)
 .env
 .env.*
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android

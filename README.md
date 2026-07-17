@@ -4,7 +4,7 @@
 
 Streak es una app móvil de hábitos que combina un diseño minimalista (menos ruido, menos sobreestímulo) con la fórmula de gamificación que hace que Duolingo sea tan difícil de abandonar: rachas, aversión a la pérdida y presión social amistosa.
 
-> 📍 **Estado:** en desarrollo — Fase 0 (fundaciones)
+> 📍 **Estado:** en desarrollo — Fase 1 (sistema de diseño)
 
 ## La idea
 
@@ -44,7 +44,7 @@ Las apps de hábitos fallan por dos razones opuestas: o son aburridas (una lista
 
 Cada fase se desarrolla en su propia rama y se integra a `main` mediante un Pull Request.
 
-- [ ] **Fase 0 — Fundaciones:** scaffold de Expo, TypeScript, linting, estructura de carpetas
+- [x] **Fase 0 — Fundaciones:** scaffold de Expo, TypeScript, linting, estructura de carpetas
 - [ ] **Fase 1 — Sistema de diseño:** colores, tipografía, componentes base, pantallas estáticas
 - [ ] **Fase 2 — Core de hábitos:** CRUD de hábitos (estándar + personalizados), check-in diario, persistencia local
 - [ ] **Fase 3 — Rachas y gamificación:** lógica de rachas, protector, hitos, animaciones de recompensa
