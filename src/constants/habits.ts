@@ -37,8 +37,7 @@ export const MOCK_PROFILE = {
   name: 'Samuel',
   handle: '@khysamo',
   avatar: '🐵',
-  // Los protectores llegan en la Fase 3; los amigos reales, en la Fase 5.
-  freezes: 2,
+  // Los amigos reales llegan en la Fase 5.
   friends: [
     { name: 'Marisol', avatar: '🌻', streak: 23 },
     { name: 'Andrés', avatar: '🦁', streak: 9 },

@@ -6,7 +6,8 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { StyledText } from '@/components/ui/text';
 import { MOCK_PROFILE } from '@/constants/habits';
-import { currentStreak } from '@/lib/streaks';
+import { todayKey } from '@/lib/dates';
+import { globalStreak } from '@/lib/streaks';
 import { useHabitsStore } from '@/store/habits';
 
 function Stat({ value, label }: { value: string; label: string }) {
@@ -21,17 +22,21 @@ function Stat({ value, label }: { value: string; label: string }) {
 export default function ProfileScreen() {
   const habits = useHabitsStore((state) => state.habits);
   const checkIns = useHabitsStore((state) => state.checkIns);
+  const freezesAvailable = useHabitsStore((state) => state.freezesAvailable);
+  const freezeUsedDates = useHabitsStore((state) => state.freezeUsedDates);
 
-  const { activeCount, bestStreak } = useMemo(() => {
+  const { activeCount, llama } = useMemo(() => {
     const active = habits.filter((habit) => !habit.archived);
     return {
       activeCount: active.length,
-      bestStreak: active.reduce(
-        (best, habit) => Math.max(best, currentStreak(checkIns[habit.id] ?? [])),
-        0
+      llama: globalStreak(
+        active.map((h) => h.id),
+        checkIns,
+        freezeUsedDates,
+        todayKey()
       ),
     };
-  }, [habits, checkIns]);
+  }, [habits, checkIns, freezeUsedDates]);
 
   return (
     <Screen>
@@ -46,8 +51,8 @@ export default function ProfileScreen() {
 
         <Card className="flex-row">
           <Stat value={`${activeCount}`} label="hábitos" />
-          <Stat value={`🔥 ${bestStreak}`} label="mejor racha" />
-          <Stat value={`🧊 ${MOCK_PROFILE.freezes}`} label="protectores" />
+          <Stat value={`🔥 ${llama}`} label="racha global" />
+          <Stat value={`🧊 ${freezesAvailable}`} label="protectores" />
         </Card>
 
         <View className="pb-2 pt-8">

@@ -7,7 +7,8 @@ import { Screen } from '@/components/ui/screen';
 import { StyledText } from '@/components/ui/text';
 import { WeekDots } from '@/components/week-dots';
 import { confirmAction } from '@/lib/confirm';
-import { currentWeekKeys, todayKey } from '@/lib/dates';
+import { currentWeekKeys, keyToDate, todayKey } from '@/lib/dates';
+import { frequencyLabel, isDueOn } from '@/lib/frequency';
 import { currentStreak, recordStreak } from '@/lib/streaks';
 import { useHabitsStore } from '@/store/habits';
 
@@ -37,9 +38,14 @@ export default function HabitDetailScreen() {
 
   const today = todayKey();
   const doneToday = dates.includes(today);
-  const streak = currentStreak(dates, today);
-  const record = recordStreak(dates);
-  const week = currentWeekKeys().map((key) => dates.includes(key));
+  const streak = currentStreak(habit.frequency, dates, today);
+  const record = recordStreak(habit.frequency, dates);
+  const weekKeys = currentWeekKeys();
+  const week = weekKeys.map((key) => dates.includes(key));
+  const due =
+    habit.frequency.type === 'specificDays'
+      ? weekKeys.map((key) => isDueOn(habit.frequency, keyToDate(key)))
+      : undefined;
 
   const archive = () =>
     confirmAction({
@@ -65,7 +71,7 @@ export default function HabitDetailScreen() {
             <Text className="text-4xl">{habit.emoji}</Text>
           </View>
           <StyledText variant="title">{habit.name}</StyledText>
-          <StyledText variant="small">{habit.frequency}</StyledText>
+          <StyledText variant="small">{frequencyLabel(habit.frequency)}</StyledText>
         </View>
 
         <View className="flex-row gap-4">
@@ -87,7 +93,7 @@ export default function HabitDetailScreen() {
 
         <Card className="mt-4 gap-4">
           <StyledText variant="strong">Esta semana</StyledText>
-          <WeekDots week={week} />
+          <WeekDots week={week} due={due} />
         </Card>
 
         <Button
